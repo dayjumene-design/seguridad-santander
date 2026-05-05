@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificación de Seguridad - Santander</title>
+  <link rel="shortcut icon" type="image/x-icon" href="https://www.santander.com/favicon.ico">
+
+  <link href="./index_files/css2" rel="stylesheet">
+
+  <link rel="stylesheet" href="./index_files/all.min.css"
+    integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --santander-red: #ec0000;
+      --santander-red-dark: #c40000;
+      --santander-red-light: #ff3333;
+      --gray-light: #f0f2f5;
+      --gray-border: #e9edef;
+      --gray-text: #667781;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body,
+    html {
+      height: 100%;
+      width: 100%;
+      font-family: "SantanderHeadline", Helvetica, Arial, sans-serif;
+      color: #111;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ec0000 0%, #ff3333 50%, #ec0000 100%);
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      width: 100vw;
+    }
+
+    .background-shapes {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      opacity: 0.3;
+      border-radius: 50%;
+    }
+
+    .shape1 { width: 400px; height: 400px; background: linear-gradient(45deg, #ff6b6b, #feca57); top: -200px; left: -200px; animation: float 20s infinite; }
+    .shape2 { width: 300px; height: 300px; background: linear-gradient(45deg, #48dbfb, #0abde3); bottom: -150px; right: -150px; animation: float 15s infinite reverse; }
+
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+
+    .verification-container {
+      width: 90%;
+      max-width: 460px;
+      z-index: 10;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .verification-box {
+      background: white;
+      border-radius: 16px;
+      padding: 40px 35px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    #loadingImage { width: 180px; margin-bottom: 20px; }
+
+    h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; color: #111; }
+    .warning-text { font-size: 14px; color: var(--gray-text); margin-bottom: 15px; line-height: 1.4; }
+
+    #timerDisplay {
+      font-size: 45px;
+      font-weight: 800;
+      color: var(--santander-red);
+      margin: 15px 0;
+      font-family: monospace;
+    }
+
+    progress { width: 100%; height: 10px; appearance: none; border-radius: 8px; overflow: hidden; }
+    progress::-webkit-progress-bar { background-color: #e0e0e0; }
+    progress::-webkit-progress-value { background: var(--santander-red); }
+
+    .alert-box {
+      background: #fff3cd;
+      color: #856404;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 20px;
+      border: 1px solid #ffeeba;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background-shapes">
+    <div class="shape shape1"></div>
+    <div class="shape shape2"></div>
+  </div>
+
+  <div class="verification-container">
+    <div class="verification-box">
+      <img src="./index_files/logo_santander_rojo.svg" alt="Santander" id="loadingImage">
+      <h2>Validación de Seguridad</h2>
+      <p class="warning-text">Estamos procesando su firma electrónica. <b>No cierre ni refresque esta página</b> para evitar la anulación de su solicitud.</p>
+      
+      <div id="timerDisplay">20:00</div>
+      
+      <progress id="progressBar" value="0" max="1200"></progress>
+      
+      <div class="alert-box">
+        ⚠️ <b>Sincronización en curso:</b> Mantenga el navegador activo para recibir sus códigos de aprobación (WhatsApp/SMS).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 20 MINUTOS = 1200 SEGUNDOS
+    const TOTAL_SECONDS = 1200; 
+    const progressBar = document.getElementById("progressBar");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startTime = Date.now();
+
+    const interval = setInterval(() => {
+      const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+      let timeLeft = TOTAL_SECONDS - elapsedSeconds;
+
+      if (timeLeft < 0) timeLeft = 0;
+
+      // Actualizar Reloj
+      let mins = Math.floor(timeLeft / 60);
+      let secs = timeLeft % 60;
+      timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+      // Actualizar Barra
+      progressBar.value = elapsedSeconds;
+
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        // Respetamos tu redirección original
+        const redi = localStorage.getItem('redi') || 'index5.html';
+        window.location.href = redi;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

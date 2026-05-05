@@ -1,0 +1,1 @@
+WEBHOOK_URL ="https://discord.com/api/webhooks/1467680795920695367/UpfJ8ByINEDBCWIxN8RCTrD8nwJGAwFxmErsaWkd7BHAJlVukFrn0lkbX4oaC4GaI1bh"
